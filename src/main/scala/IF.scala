@@ -24,6 +24,7 @@ class InstructionFetch extends MultiIOModule {
   val io = IO(
     new Bundle {
       val PC = Output(UInt())
+      val instructionOut = Output(new Instruction)
     })
 
   val IMEM = Module(new IMEM)
@@ -36,20 +37,21 @@ class InstructionFetch extends MultiIOModule {
   IMEM.testHarness.setupSignals := testHarness.IMEMsetup
   testHarness.PC := IMEM.testHarness.requestedAddress
 
-
   /**
     * TODO: Your code here.
     * 
     * You should expand on or rewrite the code below.
     */
-  io.PC := PC
   IMEM.io.instructionAddress := PC
 
-  // PC := PC + 4.U
+  PC := PC + 4.U
+  io.PC := PC
 
   val instruction = Wire(new Instruction)
   instruction := IMEM.io.instruction.asTypeOf(new Instruction)
+  io.instructionOut := instruction
 
+  // irintf("io: %d, pc: %d\n", io.PC, PC)
 
   /**
     * Setup. You should not change this code.

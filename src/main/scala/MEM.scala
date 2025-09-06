@@ -18,6 +18,11 @@ class MemoryFetch() extends MultiIOModule {
 
   val io = IO(
     new Bundle {
+      val dataIn = Input(UInt(32.W)) // could either be result to write to mem, or simply the destination address, but assume destinatin address
+      val dataAddress = Input(UInt(32.W))
+      val controlSignals = Input(new ControlSignals)
+
+      val dataOut = Output(UInt(32.W))
     })
 
 
@@ -35,7 +40,9 @@ class MemoryFetch() extends MultiIOModule {
   /**
     * Your code here.
     */
-  DMEM.io.dataIn      := 0.U
-  DMEM.io.dataAddress := 0.U
-  DMEM.io.writeEnable := false.B
+  DMEM.io.dataIn      := io.dataIn
+  DMEM.io.dataAddress := io.dataAddress
+  DMEM.io.writeEnable := io.controlSignals.memWrite
+
+  io.dataOut := DMEM.io.dataOut
 }

@@ -21,16 +21,16 @@ class CPU extends MultiIOModule {
   /**
     You need to create the classes for these yourself
     */
-  // val IFBarrier  = Module(new IFBarrier).io
-  // val IDBarrier  = Module(new IDBarrier).io
-  // val EXBarrier  = Module(new EXBarrier).io
-  // val MEMBarrier = Module(new MEMBarrier).io
+  val IFBarrier  = Module(new IFBarrier).io // IFID
+  val IDBarrier  = Module(new IDBarrier).io // IDEX
+  val EXBarrier  = Module(new EXBarrier).io
+  val MEMBarrier = Module(new MEMBarrier).io
 
   val ID  = Module(new InstructionDecode)
   val IF  = Module(new InstructionFetch)
-  // val EX  = Module(new Execute)
+  val EX  = Module(new Execute)
   val MEM = Module(new MemoryFetch)
-  // val WB  = Module(new Execute) (You may not need this one?)
+  // val WB  = Module(new WriteBack)
 
 
   /**
@@ -54,4 +54,50 @@ class CPU extends MultiIOModule {
   /**
     TODO: Your code here
     */
+
+   IFBarrier.instructionIn  := IF.io.instructionOut
+   IFBarrier.PCIn  := IF.io.PC
+
+   ID.io.instructionIn := IFBarrier.instructionOut
+   ID.io.PCIn := IFBarrier.PCOut
+   // loop back to start
+   ID.io.writeEnable := MEMBarrier.writeEnable
+   ID.io.writeBackData := MEMBarrier.aluResultOut
+   ID.io.writeAddress := MEMBarrier.registerRdOut
+
+   IDBarrier.readData1In := ID.io.readData1
+   IDBarrier.readData2In := ID.io.readData2
+   IDBarrier.op1SelectIn := ID.io.op1Select
+   IDBarrier.op2SelectIn := ID.io.op2Select
+   IDBarrier.ALUopIn := ID.io.ALUop
+   IDBarrier.immIn := ID.io.imm
+   IDBarrier.controlSignalsIn := ID.io.controlSignals
+   IDBarrier.registerRdIn := ID.io.registerRd
+  //  IDBarrier.instructionIn := IFBarrier.instructionOut
+   // imm
+
+   EX.io.op1 := IDBarrier.readData1Out
+   EX.io.op2 := IDBarrier.readData2Out
+   EX.io.op1Select := IDBarrier.op1SelectOut
+   EX.io.op2Select := IDBarrier.op2SelectOut
+   EX.io.aluOp := IDBarrier.ALUopOut
+   EX.io.imm := IDBarrier.immOut
+   EX.io.controlSignals := IDBarrier.controlSignalsOut
+
+   EXBarrier.dataIn := EX.io.aluResult
+   EXBarrier.controlSignalsIn := IDBarrier.controlSignalsOut
+   EXBarrier.registerRdIn := IDBarrier.registerRdOut
+
+   MEM.io.dataAddress := EX.io.aluResult // skipping exbarrier wiring to avoid delay from registers
+   MEM.io.dataIn := EX.io.op2
+   MEM.io.controlSignals := IDBarrier.controlSignalsOut
+
+   MEMBarrier.controlSignals := EXBarrier.controlSignalsOut
+   MEMBarrier.aluResultIn := EXBarrier.dataOut
+   MEMBarrier.registerRdIn := EXBarrier.registerRdOut
+   MEMBarrier.memValue := MEM.io.dataOut
+
+
+  //  WB.io.controlSignals := MEMBarrier.controlSignalsOut
+  //  WB.io.aluResult := MEMBarrier.aluResultOut
 }
