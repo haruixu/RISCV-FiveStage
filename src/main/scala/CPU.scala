@@ -74,7 +74,6 @@ class CPU extends MultiIOModule {
    IDBarrier.controlSignalsIn := ID.io.controlSignals
    IDBarrier.registerRdIn := ID.io.registerRd
   //  IDBarrier.instructionIn := IFBarrier.instructionOut
-   // imm
 
    EX.io.op1 := IDBarrier.readData1Out
    EX.io.op2 := IDBarrier.readData2Out
@@ -84,19 +83,19 @@ class CPU extends MultiIOModule {
    EX.io.imm := IDBarrier.immOut
    EX.io.controlSignals := IDBarrier.controlSignalsOut
 
-   EXBarrier.dataIn := EX.io.aluResult
+   EXBarrier.dataIn := IDBarrier.readData2Out
+   EXBarrier.dataAddressIn := EX.io.aluResult
    EXBarrier.controlSignalsIn := IDBarrier.controlSignalsOut
    EXBarrier.registerRdIn := IDBarrier.registerRdOut
 
-   MEM.io.dataAddress := EX.io.aluResult // skipping exbarrier wiring to avoid delay from registers
-   MEM.io.dataIn := EX.io.op2
-   MEM.io.controlSignals := IDBarrier.controlSignalsOut
+   MEM.io.dataAddress := EXBarrier.dataAddressOut
+   MEM.io.dataIn := EXBarrier.dataOut
+   MEM.io.controlSignals := EXBarrier.controlSignalsOut
 
-   MEMBarrier.controlSignals := EXBarrier.controlSignalsOut
-   MEMBarrier.aluResultIn := EXBarrier.dataOut
+   MEMBarrier.controlSignalsIn := EXBarrier.controlSignalsOut
+   MEMBarrier.aluResultIn := EXBarrier.dataAddressOut
    MEMBarrier.registerRdIn := EXBarrier.registerRdOut
    MEMBarrier.memValue := MEM.io.dataOut
-
 
   //  WB.io.controlSignals := MEMBarrier.controlSignalsOut
   //  WB.io.aluResult := MEMBarrier.aluResultOut

@@ -25,7 +25,6 @@ class IDBarrier extends MultiIOModule {
       val immOut = Output(UInt(32.W))
       val controlSignalsOut = Output(new ControlSignals)
       val registerRdOut = Output(UInt(5.W))
-
     })
 
     val readData1Reg = RegInit(UInt(32.W), 0.U)

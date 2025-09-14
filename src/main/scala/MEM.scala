@@ -18,8 +18,8 @@ class MemoryFetch() extends MultiIOModule {
 
   val io = IO(
     new Bundle {
-      val dataIn = Input(UInt(32.W)) // could either be result to write to mem, or simply the destination address, but assume destinatin address
-      val dataAddress = Input(UInt(32.W))
+      val dataIn = Input(UInt(32.W)) // data to write 
+      val dataAddress = Input(UInt(32.W)) // the memaddress for reads and writes
       val controlSignals = Input(new ControlSignals)
 
       val dataOut = Output(UInt(32.W))
