@@ -22,7 +22,6 @@ class InstructionDecode extends MultiIOModule {
         * TODO: Your code here.
         */
        val instructionIn = Input(new Instruction)
-       val PCIn = Input(UInt())
 
        val writeEnable = Input(Bool())
        val writeBackData = Input(UInt(32.W))

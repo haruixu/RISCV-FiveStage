@@ -47,7 +47,7 @@ class Decoder() extends Module {
   val opcodeMap: Array[(BitPat, List[UInt])] = Array(
 
     // signal      regWrite, memRead, memWrite, branch,  jump, branchType,    Op1Select, Op2Select, ImmSelect,    ALUOp
-    LW     -> List(Y,        Y,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.ADD),
+    LW     -> List(Y,        Y,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.ADD), // add type cuz you calculate the address by adding mem(rs1) + imm_offset
 
     SW     -> List(N,        N,       Y,        N,       N,    branchType.DC, rs1,       imm,       STYPE,        ALUOps.ADD),
 
@@ -63,7 +63,7 @@ class Decoder() extends Module {
     SRL    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       RTYPE,        ALUOps.SRL),
     SRA    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       rs2,       RTYPE,        ALUOps.SRA),
 
-
+    // imm
     ADDI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,       ALUOps.ADD),
     ANDI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,       ALUOps.AND),
     ORI     -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.OR),
@@ -73,6 +73,22 @@ class Decoder() extends Module {
     SLLI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SLL),
     SRLI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRL),
     SRAI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRA),
+
+    // sign extend?
+    LUI   -> List(Y,         N,       N,        N,       N,    branchType.DC, Op1Select.DC, imm,       UTYPE,        ALUOps.COPY_B),
+    AUIPC -> List(Y,         N,       N,        N,       N,    branchType.DC, PC,           imm,       UTYPE,        ALUOps.ADD),
+
+    // jump
+    JAL   -> List(Y,         N,       N,        N,       Y,    branchType.DC, Op1Select.PC, imm,       JTYPE,     ALUOps.ADD),
+    JALR  -> List(Y,         N,       N,        N,       Y,    branchType.DC, rs1,          imm,       ITYPE,     ALUOps.ADD),
+
+    // branch
+    BEQ    -> List(N,        N,       N,        Y,       N,    branchType.beq, rs1,         rs2,       BTYPE,      ALUOps.ADD),
+    BNE    -> List(N,        N,       N,        Y,       N,    branchType.neq, rs1,         rs2,       BTYPE,      ALUOps.ADD),
+    BLT    -> List(N,        N,       N,        Y,       N,    branchType.lt,  rs1,         rs2,       BTYPE,      ALUOps.ADD),
+    BGE    -> List(N,        N,       N,        Y,       N,    branchType.gte, rs1,         rs2,       BTYPE,      ALUOps.ADD),
+    BLTU   -> List(N,        N,       N,        Y,       N,    branchType.ltu, rs1,         rs2,       BTYPE,      ALUOps.ADD),
+    BGEU   -> List(N,        N,       N,        Y,       N,    branchType.gteu,rs1,         rs2,       BTYPE,      ALUOps.ADD),
     /**
       TODO: Fill in the blanks
       */

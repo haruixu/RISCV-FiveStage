@@ -23,8 +23,8 @@ class CPU extends MultiIOModule {
     */
   val IFBarrier  = Module(new IFBarrier).io // IFID
   val IDBarrier  = Module(new IDBarrier).io // IDEX
-  val EXBarrier  = Module(new EXBarrier).io
-  val MEMBarrier = Module(new MEMBarrier).io
+  val EXBarrier  = Module(new EXBarrier).io // EXMEM
+  val MEMBarrier = Module(new MEMBarrier).io // MEMWB
 
   val ID  = Module(new InstructionDecode)
   val IF  = Module(new InstructionFetch)
@@ -54,17 +54,21 @@ class CPU extends MultiIOModule {
   /**
     TODO: Your code here
     */
+   IF.io.PCIn := EXBarrier.PCOut
+   IF.io.jump := EXBarrier.controlSignalsOut.jump // ??
 
    IFBarrier.instructionIn  := IF.io.instructionOut
    IFBarrier.PCIn  := IF.io.PC
 
    ID.io.instructionIn := IFBarrier.instructionOut
-   ID.io.PCIn := IFBarrier.PCOut
-   // loop back to start
+
+   // --- loop back to start
    ID.io.writeEnable := MEMBarrier.writeEnable
    ID.io.writeBackData := MEMBarrier.aluResultOut
    ID.io.writeAddress := MEMBarrier.registerRdOut
+   // ---
 
+   IDBarrier.PCIn := IFBarrier.PCOut
    IDBarrier.readData1In := ID.io.readData1
    IDBarrier.readData2In := ID.io.readData2
    IDBarrier.op1SelectIn := ID.io.op1Select
@@ -75,6 +79,7 @@ class CPU extends MultiIOModule {
    IDBarrier.registerRdIn := ID.io.registerRd
   //  IDBarrier.instructionIn := IFBarrier.instructionOut
 
+   EX.io.PCIn := IDBarrier.PCOut
    EX.io.op1 := IDBarrier.readData1Out
    EX.io.op2 := IDBarrier.readData2Out
    EX.io.op1Select := IDBarrier.op1SelectOut
@@ -83,6 +88,7 @@ class CPU extends MultiIOModule {
    EX.io.imm := IDBarrier.immOut
    EX.io.controlSignals := IDBarrier.controlSignalsOut
 
+   EXBarrier.PCIn := IDBarrier.PCOut
    EXBarrier.dataIn := IDBarrier.readData2Out
    EXBarrier.dataAddressIn := EX.io.aluResult
    EXBarrier.controlSignalsIn := IDBarrier.controlSignalsOut

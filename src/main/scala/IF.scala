@@ -23,6 +23,9 @@ class InstructionFetch extends MultiIOModule {
     */
   val io = IO(
     new Bundle {
+      val PCIn = Input(UInt(32.W))
+      val jump = Input(Bool()) // branch or jump??
+
       val PC = Output(UInt())
       val instructionOut = Output(new Instruction)
     })
