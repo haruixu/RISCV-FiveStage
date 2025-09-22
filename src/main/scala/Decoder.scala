@@ -74,7 +74,7 @@ class Decoder() extends Module {
     SRLI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRL),
     SRAI    -> List(Y,        N,       N,        N,       N,    branchType.DC, rs1,       imm,       ITYPE,        ALUOps.SRA),
 
-    // sign extend?
+    // upper imm
     LUI   -> List(Y,         N,       N,        N,       N,    branchType.DC, Op1Select.DC, imm,       UTYPE,        ALUOps.COPY_B),
     AUIPC -> List(Y,         N,       N,        N,       N,    branchType.DC, PC,           imm,       UTYPE,        ALUOps.ADD),
 

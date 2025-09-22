@@ -23,9 +23,11 @@ class ALU extends MultiIOModule {
     SLTU -> (io.op1 < io.op2).asUInt,
     SLL  -> (io.op1 << io.op2(4,0)),
     SRL  -> (io.op1 >> io.op2(4,0)),
-    SRA  -> (io.op1.asSInt >> io.op2(4,0)).asUInt
+    SRA  -> (io.op1.asSInt >> io.op2(4,0)).asUInt,
+    COPY_A -> io.op1,
+    COPY_B -> io.op2, 
     )
 
   // MuxLookup API: https://github.com/freechipsproject/chisel3/wiki/Muxes-and-Input-Selection#muxlookup
-  io.aluResult := MuxLookup(io.aluOp, 0.U(32.W), ALUopMap)
+  io.aluResult := MuxLookup(io.aluOp, 0.U(32.W), ALUopMap) // selects aluOp from ALUopMap, default value being 0. Result is 32 bits wide
 }
