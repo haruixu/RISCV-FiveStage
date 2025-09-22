@@ -55,7 +55,8 @@ class CPU extends MultiIOModule {
     TODO: Your code here
     */
    IF.io.PCIn := EXBarrier.PCOut
-   IF.io.jump := EXBarrier.controlSignalsOut.jump // ??
+   IF.io.jump := EXBarrier.jumpOut
+   IF.io.stall := ID.io.stall
 
    IFBarrier.instructionIn  := IF.io.instructionOut
    IFBarrier.PCIn  := IF.io.PC
@@ -77,6 +78,7 @@ class CPU extends MultiIOModule {
    IDBarrier.immIn := ID.io.imm
    IDBarrier.controlSignalsIn := ID.io.controlSignals
    IDBarrier.registerRdIn := ID.io.registerRd
+   IDBarrier.branchTypeIn := ID.io.branchType
   //  IDBarrier.instructionIn := IFBarrier.instructionOut
 
    EX.io.PCIn := IDBarrier.PCOut
@@ -87,12 +89,14 @@ class CPU extends MultiIOModule {
    EX.io.aluOp := IDBarrier.ALUopOut
    EX.io.imm := IDBarrier.immOut
    EX.io.controlSignals := IDBarrier.controlSignalsOut
+   EX.io.branchType := IDBarrier.branchTypeOut
 
-   EXBarrier.PCIn := IDBarrier.PCOut
+   EXBarrier.PCIn := EX.io.aluResult
    EXBarrier.dataIn := IDBarrier.readData2Out
    EXBarrier.dataAddressIn := EX.io.aluResult
    EXBarrier.controlSignalsIn := IDBarrier.controlSignalsOut
    EXBarrier.registerRdIn := IDBarrier.registerRdOut
+   EXBarrier.jumpIn := EX.io.branch
 
    MEM.io.dataAddress := EXBarrier.dataAddressOut
    MEM.io.dataIn := EXBarrier.dataOut

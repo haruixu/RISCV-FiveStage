@@ -24,7 +24,8 @@ class InstructionFetch extends MultiIOModule {
   val io = IO(
     new Bundle {
       val PCIn = Input(UInt(32.W))
-      val jump = Input(Bool()) // branch or jump??
+      val jump = Input(Bool()) // branch or jump
+      val stall = Input(Bool()) // from ID upon recv branch instr.
 
       val PC = Output(UInt())
       val instructionOut = Output(new Instruction)
@@ -50,11 +51,28 @@ class InstructionFetch extends MultiIOModule {
   PC := PC + 4.U
   io.PC := PC
 
+  val stallCounter = RegInit(UInt(1.W), 0.U)
+
+ /* if prev instr. or prevprev instr. was branch / jump, stall */
+ /*
+   when (io.stall) { // 
+     stallCounter := stallCounter + 1.U
+   } otherwise {
+     stallCounter := 0.U
+   }
+   when (io.stall || stallCounter === 1.U) {
+     PC := PC
+   }
+ */
+  when(io.jump) {
+    PC := io.PCIn
+  }
+
+
   val instruction = Wire(new Instruction)
   instruction := IMEM.io.instruction.asTypeOf(new Instruction)
   io.instructionOut := instruction
 
-  // irintf("io: %d, pc: %d\n", io.PC, PC)
 
   /**
     * Setup. You should not change this code.

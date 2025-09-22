@@ -16,6 +16,7 @@ class IDBarrier extends MultiIOModule {
       val immIn = Input(UInt(32.W))
       val controlSignalsIn = Input(new ControlSignals)
       val registerRdIn = Input(UInt(5.W))
+      val branchTypeIn = Input(UInt(3.W))
 
       // val instructionOut = Output(new Instruction)
       val PCOut = Output(UInt(32.W))
@@ -27,6 +28,7 @@ class IDBarrier extends MultiIOModule {
       val immOut = Output(UInt(32.W))
       val controlSignalsOut = Output(new ControlSignals)
       val registerRdOut = Output(UInt(5.W))
+      val branchTypeOut = Output(UInt(3.W))
     })
 
     val PCReg = RegInit(UInt(32.W), 0.U)
@@ -38,6 +40,7 @@ class IDBarrier extends MultiIOModule {
     val immReg = RegInit(UInt(32.W), 0.U)
     val controlSignalsReg = RegInit(0.U.asTypeOf(new ControlSignals))
     val registerRdReg = RegInit(UInt(32.W), 0.U)
+    val branchTypeReg = RegInit(UInt(3.W), 0.U)
 
     PCReg := io.PCIn
     readData1Reg := io.readData1In
@@ -48,6 +51,7 @@ class IDBarrier extends MultiIOModule {
     immReg := io.immIn
     controlSignalsReg := io.controlSignalsIn
     registerRdReg := io.registerRdIn
+    branchTypeReg := io.branchTypeIn
 
     io.PCOut := PCReg
     io.readData1Out := readData1Reg
@@ -58,4 +62,5 @@ class IDBarrier extends MultiIOModule {
     io.immOut := immReg
     io.controlSignalsOut := controlSignalsReg
     io.registerRdOut := registerRdReg
+    io.branchTypeOut := branchTypeReg
 }
