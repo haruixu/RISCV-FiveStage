@@ -91,7 +91,7 @@ class CPU extends MultiIOModule {
    EX.io.controlSignals := IDBarrier.controlSignalsOut
    EX.io.branchType := IDBarrier.branchTypeOut
 
-   EXBarrier.PCIn := EX.io.aluResult
+   EXBarrier.PCIn := EX.io.branchAluResult
    EXBarrier.dataIn := IDBarrier.readData2Out
    EXBarrier.dataAddressIn := EX.io.aluResult
    EXBarrier.controlSignalsIn := IDBarrier.controlSignalsOut

@@ -17,7 +17,7 @@ class Execute extends MultiIOModule {
 
       val aluResult = Output(UInt())
       val branch = Output(Bool())
-      // val branchAluResult = Output(UInt())
+      val branchAluResult = Output(UInt())
   })
 
   val branchUnit = Module(new BranchUnit).io
@@ -46,11 +46,11 @@ class Execute extends MultiIOModule {
 
   alu.aluOp := io.aluOp
 
-  // io.branchAluResult := alu.aluResult
+  io.branchAluResult := alu.aluResult
 
   io.aluResult := alu.aluResult
   /* Output return address up pipeline */
-  // when (io.controlSignals.jump) {
-  //   io.aluResult := io.PCIn + 4.U 
-  // }
+  when (io.controlSignals.jump) {
+    io.aluResult := io.PCIn + 4.U 
+  }
 }

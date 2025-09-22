@@ -19,16 +19,16 @@ import LogParser._
 
 object Manifest {
 
-  val singleTest = "load2.s"
+  val singleTest = "ret.s"
 
   val nopPadded = true
 
   val singleTestOptions = TestOptions(
     printIfSuccessful  = true,
     printErrors        = true,
-    printParsedProgram = false,
+    printParsedProgram = true,
     printVMtrace       = false,
-    printVMfinal       = false,
+    printVMfinal       = true,
     printMergedTrace   = true,
     printBinary        = false,
     nopPadded          = nopPadded,
