@@ -27,6 +27,8 @@ class InstructionDecode extends MultiIOModule {
        val writeBackData = Input(UInt(32.W))
        val writeAddress = Input(UInt(5.W))
 
+       val rs1Adr = Output(UInt(5.W))
+       val rs2Adr = Output(UInt(5.W))
        val readData1    = Output(UInt(32.W))
        val readData2    = Output(UInt(32.W))
        val ALUop = Output(UInt(4.W))
@@ -63,6 +65,8 @@ class InstructionDecode extends MultiIOModule {
 
   decoder.instruction := io.instructionIn
 
+  io.rs1Adr := registers.io.readAddress1
+  io.rs2Adr := registers.io.readAddress2
   io.readData1 := registers.io.readData1
   io.readData2 := registers.io.readData2
   io.ALUop := decoder.ALUop

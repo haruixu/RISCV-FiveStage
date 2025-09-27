@@ -11,6 +11,7 @@ class MEMBarrier extends MultiIOModule {
         val memValue = Input(UInt(32.W)) // read/write address
 
         val writeEnable = Output(Bool())
+        val controlSignalsOut = Output(new ControlSignals)
         val aluResultOut = Output(UInt(32.W)) // todo: rename
         val registerRdOut = Output(UInt(5.W))
     })
@@ -25,6 +26,7 @@ class MEMBarrier extends MultiIOModule {
 
     io.writeEnable := controlSignalsReg.regWrite
     io.registerRdOut := registerRdReg
+    io.controlSignalsOut := controlSignalsReg
     when (controlSignalsReg.memRead || controlSignalsReg.memWrite) {
         io.aluResultOut := io.memValue // forward the mem address to make up for the delay?
     } otherwise {

@@ -8,6 +8,8 @@ class IDBarrier extends MultiIOModule {
     val io =  IO(new Bundle {
       // val instructionIn = Input(new Instruction)
       val PCIn = Input(UInt(32.W))
+      val rs1AdrIn = Input(UInt(5.W))
+      val rs2AdrIn = Input(UInt(5.W))
       val readData1In    = Input(UInt(32.W))
       val readData2In = Input(UInt(32.W))
       val op1SelectIn = Input(UInt(1.W))
@@ -17,9 +19,15 @@ class IDBarrier extends MultiIOModule {
       val controlSignalsIn = Input(new ControlSignals)
       val registerRdIn = Input(UInt(5.W))
       val branchTypeIn = Input(UInt(3.W))
+      // forwarding value in case of 2 cycle delay dependency which updates reg file 1 cycle too late because writing takes 1 cycle
+      val wbWriteIn = Input(Bool())
+      val wbRdValIn = Input(UInt(32.W))
+      val wbRdIn = Input(UInt(5.W))
 
       // val instructionOut = Output(new Instruction)
       val PCOut = Output(UInt(32.W))
+      val rs1AdrOut= Output(UInt(5.W))
+      val rs2AdrOut = Output(UInt(5.W))
       val readData1Out    = Output(UInt(32.W))
       val readData2Out = Output(UInt(32.W))
       val op1SelectOut = Output(UInt(1.W))
@@ -29,9 +37,14 @@ class IDBarrier extends MultiIOModule {
       val controlSignalsOut = Output(new ControlSignals)
       val registerRdOut = Output(UInt(5.W))
       val branchTypeOut = Output(UInt(3.W))
+      val wbWriteOut = Output(Bool())
+      val wbRdValOut = Output(UInt(32.W))
+      val wbRdOut = Output(UInt(5.W))
     })
 
     val PCReg = RegInit(UInt(32.W), 0.U)
+    val rs1AdrReg = RegInit(UInt(5.W), 0.U)
+    val rs2AdrReg = RegInit(UInt(5.W), 0.U)
     val readData1Reg = RegInit(UInt(32.W), 0.U)
     val readData2Reg = RegInit(UInt(32.W), 0.U)
     val op1SelectReg = RegInit(UInt(1.W), 0.U)
@@ -41,8 +54,13 @@ class IDBarrier extends MultiIOModule {
     val controlSignalsReg = RegInit(0.U.asTypeOf(new ControlSignals))
     val registerRdReg = RegInit(UInt(32.W), 0.U)
     val branchTypeReg = RegInit(UInt(3.W), 0.U)
+    val wbWriteReg = RegInit(Bool(), false.B)
+    val wbRdValReg = RegInit(UInt(32.W), 0.U)
+    val wbRdReg = RegInit(UInt(5.W), 0.U)
 
     PCReg := io.PCIn
+    rs1AdrReg := io.rs1AdrIn
+    rs2AdrReg := io.rs2AdrIn
     readData1Reg := io.readData1In
     readData2Reg := io.readData2In
     op1SelectReg := io.op1SelectIn
@@ -52,8 +70,13 @@ class IDBarrier extends MultiIOModule {
     controlSignalsReg := io.controlSignalsIn
     registerRdReg := io.registerRdIn
     branchTypeReg := io.branchTypeIn
+    wbWriteReg := io.wbWriteIn
+    wbRdReg := io.wbRdIn
+    wbRdValReg := io.wbRdValIn
 
     io.PCOut := PCReg
+    io.rs1AdrOut := rs1AdrReg
+    io.rs2AdrOut := rs2AdrReg
     io.readData1Out := readData1Reg
     io.readData2Out := readData2Reg
     io.op1SelectOut := op1SelectReg
@@ -63,4 +86,8 @@ class IDBarrier extends MultiIOModule {
     io.controlSignalsOut := controlSignalsReg
     io.registerRdOut := registerRdReg
     io.branchTypeOut := branchTypeReg
+
+    io.wbWriteOut := wbWriteReg
+    io.wbRdOut := wbRdReg
+    io.wbRdValOut := wbRdValReg
 }

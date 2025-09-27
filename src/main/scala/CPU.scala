@@ -70,6 +70,8 @@ class CPU extends MultiIOModule {
    // ---
 
    IDBarrier.PCIn := IFBarrier.PCOut
+   IDBarrier.rs1AdrIn := ID.io.rs1Adr
+   IDBarrier.rs2AdrIn := ID.io.rs2Adr
    IDBarrier.readData1In := ID.io.readData1
    IDBarrier.readData2In := ID.io.readData2
    IDBarrier.op1SelectIn := ID.io.op1Select
@@ -79,6 +81,10 @@ class CPU extends MultiIOModule {
    IDBarrier.controlSignalsIn := ID.io.controlSignals
    IDBarrier.registerRdIn := ID.io.registerRd
    IDBarrier.branchTypeIn := ID.io.branchType
+   //forwarding
+   IDBarrier.wbWriteIn := MEMBarrier.writeEnable
+   IDBarrier.wbRdIn := MEMBarrier.registerRdOut
+   IDBarrier.wbRdValIn := MEMBarrier.aluResultOut
   //  IDBarrier.instructionIn := IFBarrier.instructionOut
 
    EX.io.PCIn := IDBarrier.PCOut
@@ -90,20 +96,32 @@ class CPU extends MultiIOModule {
    EX.io.imm := IDBarrier.immOut
    EX.io.controlSignals := IDBarrier.controlSignalsOut
    EX.io.branchType := IDBarrier.branchTypeOut
+   //forwarding
+   EX.io.rs1 := IDBarrier.rs1AdrOut
+   EX.io.rs2 := IDBarrier.rs2AdrOut
+   EX.io.EXBarrierWrite := EXBarrier.controlSignalsOut.regWrite
+   EX.io.EXBarrierRdVal := EXBarrier.aluResultOut
+   EX.io.EXBarrierRd := EXBarrier.registerRdOut
+   EX.io.MEMBarrierWrite := MEMBarrier.controlSignalsOut.regWrite
+   EX.io.MEMBarrierRdVal := Mux(MEMBarrier.controlSignalsOut.memRead, MEMBarrier.memValue, MEMBarrier.aluResultOut)
+   EX.io.MEMBarrierRd := MEMBarrier.registerRdOut
+   EX.io.WBwrite := IDBarrier.wbWriteOut
+   EX.io.WBRdVal := IDBarrier.wbRdValOut
+   EX.io.WBRd := IDBarrier.wbRdOut
 
    EXBarrier.PCIn := EX.io.branchAluResult
    EXBarrier.dataIn := IDBarrier.readData2Out
-   EXBarrier.dataAddressIn := EX.io.aluResult
+   EXBarrier.aluResultIn := EX.io.aluResult
    EXBarrier.controlSignalsIn := IDBarrier.controlSignalsOut
    EXBarrier.registerRdIn := IDBarrier.registerRdOut
    EXBarrier.jumpIn := EX.io.branch
 
-   MEM.io.dataAddress := EXBarrier.dataAddressOut
+   MEM.io.dataAddress := EXBarrier.aluResultOut
    MEM.io.dataIn := EXBarrier.dataOut
    MEM.io.controlSignals := EXBarrier.controlSignalsOut
 
    MEMBarrier.controlSignalsIn := EXBarrier.controlSignalsOut
-   MEMBarrier.aluResultIn := EXBarrier.dataAddressOut
+   MEMBarrier.aluResultIn := EXBarrier.aluResultOut
    MEMBarrier.registerRdIn := EXBarrier.registerRdOut
    MEMBarrier.memValue := MEM.io.dataOut
 
