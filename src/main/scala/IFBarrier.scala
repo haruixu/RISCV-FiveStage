@@ -21,6 +21,10 @@ class IFBarrier extends MultiIOModule {
 
     PCRegister := Mux(io.freeze, PCRegister, io.PCIn)
 
+    // since instructions are not usually stored in the barrier, we save the previous instruction in a "stall" regster
+    // the reg value is used the cycle after the freeze
+    // we dont use it during the freeze, because this would basically "skip" the instruction we want to save in ID
+    // in other words, we would use the ex instruction, and then suddenly jump to the if instruction, where the id gets erased
     prevIssuedFreeze := false.B
     when (io.freeze) {
         prevIssuedFreeze := true.B

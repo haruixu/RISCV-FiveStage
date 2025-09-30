@@ -123,7 +123,7 @@ class CPU extends MultiIOModule {
    MEM.io.dataAddress := EXBarrier.aluResultOut
    MEM.io.dataIn := EXBarrier.dataOut
    MEM.io.controlSignals := EXBarrier.controlSignalsOut
-   MEM.io.isDelayedStore := EX.io.prevInstrFreeze
+  //  MEM.io.isDelayedStore := EX.io.prevInstrFreeze
 
    MEMBarrier.controlSignalsIn := EXBarrier.controlSignalsOut
    MEMBarrier.aluResultIn := EXBarrier.aluResultOut

@@ -25,17 +25,17 @@ class ForwardingUnit extends MultiIOModule {
         val forwardValA = Output(UInt(32.W))
         val forwardValB = Output(UInt(32.W))
         val freeze = Output(Bool())
-        val prevInstrFreeze = Output(Bool()) // delayed one cycle after freeze signal
+        // val prevInstrFreeze = Output(Bool()) // delayed one cycle after freeze signal
     })
 
-    val prevInstrFreezeReg = RegInit(Bool(), false.B)
+    // val prevInstrFreezeReg = RegInit(Bool(), false.B)
 
     io.forwardValA := io.op1
     io.forwardValB := io.op2
     io.freeze := false.B
 
-    prevInstrFreezeReg := io.freeze // TODO: fix!!!
-    io.prevInstrFreeze := prevInstrFreezeReg
+    // prevInstrFreezeReg := io.freeze // TODO: fix!!!
+    // io.prevInstrFreeze := prevInstrFreezeReg
 
     when (io.IDBarrierWrite && io.IDBarrierRd =/= 0.U && io.IDBarrierRd === io.rs1) {
         io.forwardValA := io.IDBarrierRdVal
@@ -53,16 +53,16 @@ class ForwardingUnit extends MultiIOModule {
         when (io.isPrevInstrLoad) {
             io.freeze := true.B
         } 
-        when (!prevInstrFreezeReg) { // why did i do this again?
+        // when (!prevInstrFreezeReg) { // To prevent using exbarrier value when it was just loaded from mem to membarrier. however, since exbarrier is nop-ed its fine to omit this
             io.forwardValA := io.EXBarrierRdVal
-        }
+        // }
     }
     when (io.EXBarrierWrite && io.EXBarrierRd =/= 0.U && io.EXBarrierRd === io.rs2) {
         when (io.isPrevInstrLoad) {
             io.freeze := true.B
         } 
-        when (!prevInstrFreezeReg) {
+        // when (!prevInstrFreezeReg) {
             io.forwardValB := io.EXBarrierRdVal
-        }
+        // }
     }
 }
