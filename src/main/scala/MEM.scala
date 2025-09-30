@@ -21,6 +21,7 @@ class MemoryFetch() extends MultiIOModule {
       val dataIn = Input(UInt(32.W)) // data to write 
       val dataAddress = Input(UInt(32.W)) // the memaddress for reads and writes
       val controlSignals = Input(new ControlSignals)
+      val isDelayedStore = Input(Bool())
 
       val dataOut = Output(UInt(32.W))
     })
@@ -42,7 +43,7 @@ class MemoryFetch() extends MultiIOModule {
     */
   DMEM.io.dataIn      := io.dataIn
   DMEM.io.dataAddress := io.dataAddress
-  DMEM.io.writeEnable := io.controlSignals.memWrite
+  DMEM.io.writeEnable := io.controlSignals.memWrite && !io.isDelayedStore
 
   io.dataOut := DMEM.io.dataOut
 }

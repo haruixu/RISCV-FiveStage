@@ -12,6 +12,8 @@ class EXBarrier extends MultiIOModule {
       val registerRdIn = Input(UInt(5.W))
       val jumpIn = Input(Bool())
 
+      val freeze = Input(Bool())
+
       val PCOut = Output(UInt(32.W))
       val dataOut = Output(UInt(32.W))
       val aluResultOut = Output(UInt(32.W))
@@ -27,6 +29,7 @@ class EXBarrier extends MultiIOModule {
     val registerRdInReg = RegInit(0.U(5.W))
     val jumpReg = RegInit(Bool(), false.B)
 
+
     PCReg := io.PCIn
     dataInReg := io.dataIn
     aluResultReg := io.aluResultIn
@@ -34,6 +37,9 @@ class EXBarrier extends MultiIOModule {
     registerRdInReg := io.registerRdIn
     jumpReg := io.jumpIn
     
+    when(io.freeze) {
+      controlSignalsReg := ControlSignals.nop
+    }
 
     io.PCOut := PCReg
     io.dataOut := dataInReg

@@ -19,18 +19,23 @@ class ForwardingUnit extends MultiIOModule {
         val IDBarrierRdVal = Input(UInt(32.W))
         val IDBarrierWrite = Input(Bool())
         val IDBarrierRd = Input(UInt(5.W))
+        val isPrevInstrLoad = Input(Bool())
         // val IDval = Input(UInt(32.W)) // if the value has not been written yet in decode
 
         val forwardValA = Output(UInt(32.W))
         val forwardValB = Output(UInt(32.W))
+        val freeze = Output(Bool())
+        val prevInstrFreeze = Output(Bool()) // delayed one cycle after freeze signal
     })
 
-    // printf("%d, %d - exWrite: %b, exRd: %d, exVal: %d - memWrite: %b, memRd: %d, memVal: %d\n", io.rs1, io.rs2, io.EXBarrierWrite, io.EXBarrierRd, io.EXBarrierRdVal, io.MEMBarrierWrite, io.MEMBarrierRd, io.MEMBarrierRdVal)
-    // printf("%d, %b, %b, %b, %d\n", io.rs1, io.EXBarrierWrite, io.EXBarrierRd =/= 0.U, io.EXBarrierRd === io.rs1, io.EXBarrierRdVal)
-    // printf("%d, %d\n", io.forwardValA, io.forwardValB)
+    val prevInstrFreezeReg = RegInit(Bool(), false.B)
 
     io.forwardValA := io.op1
     io.forwardValB := io.op2
+    io.freeze := false.B
+
+    prevInstrFreezeReg := io.freeze // TODO: fix!!!
+    io.prevInstrFreeze := prevInstrFreezeReg
 
     when (io.IDBarrierWrite && io.IDBarrierRd =/= 0.U && io.IDBarrierRd === io.rs1) {
         io.forwardValA := io.IDBarrierRdVal
@@ -45,9 +50,19 @@ class ForwardingUnit extends MultiIOModule {
         io.forwardValB := io.MEMBarrierRdVal
     } 
     when (io.EXBarrierWrite && io.EXBarrierRd =/= 0.U && io.EXBarrierRd === io.rs1) {
-        io.forwardValA := io.EXBarrierRdVal
+        when (io.isPrevInstrLoad) {
+            io.freeze := true.B
+        } 
+        when (!prevInstrFreezeReg) { // why did i do this again?
+            io.forwardValA := io.EXBarrierRdVal
+        }
     }
     when (io.EXBarrierWrite && io.EXBarrierRd =/= 0.U && io.EXBarrierRd === io.rs2) {
-        io.forwardValB := io.EXBarrierRdVal
+        when (io.isPrevInstrLoad) {
+            io.freeze := true.B
+        } 
+        when (!prevInstrFreezeReg) {
+            io.forwardValB := io.EXBarrierRdVal
+        }
     }
 }

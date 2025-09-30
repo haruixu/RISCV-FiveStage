@@ -23,6 +23,7 @@ class IDBarrier extends MultiIOModule {
       val wbWriteIn = Input(Bool())
       val wbRdValIn = Input(UInt(32.W))
       val wbRdIn = Input(UInt(5.W))
+      val freeze = Input(Bool())
 
       // val instructionOut = Output(new Instruction)
       val PCOut = Output(UInt(32.W))
@@ -58,21 +59,21 @@ class IDBarrier extends MultiIOModule {
     val wbRdValReg = RegInit(UInt(32.W), 0.U)
     val wbRdReg = RegInit(UInt(5.W), 0.U)
 
-    PCReg := io.PCIn
-    rs1AdrReg := io.rs1AdrIn
-    rs2AdrReg := io.rs2AdrIn
-    readData1Reg := io.readData1In
-    readData2Reg := io.readData2In
-    op1SelectReg := io.op1SelectIn
-    op2SelectReg := io.op2SelectIn
-    ALUopReg := io.ALUopIn
-    immReg := io.immIn
-    controlSignalsReg := io.controlSignalsIn
-    registerRdReg := io.registerRdIn
-    branchTypeReg := io.branchTypeIn
-    wbWriteReg := io.wbWriteIn
-    wbRdReg := io.wbRdIn
-    wbRdValReg := io.wbRdValIn
+    PCReg := Mux(io.freeze, PCReg, io.PCIn)
+    rs1AdrReg := Mux(io.freeze, rs1AdrReg, io.rs1AdrIn)
+    rs2AdrReg := Mux(io.freeze, rs2AdrReg, io.rs2AdrIn)
+    readData1Reg := Mux(io.freeze, readData1Reg, io.readData1In)
+    readData2Reg := Mux(io.freeze, readData2Reg, io.readData2In)
+    op1SelectReg := Mux(io.freeze, op1SelectReg, io.op1SelectIn)
+    op2SelectReg := Mux(io.freeze, op2SelectReg, io.op2SelectIn)
+    ALUopReg := Mux(io.freeze, ALUopReg, io.ALUopIn)
+    immReg := Mux(io.freeze, immReg, io.immIn)
+    controlSignalsReg := Mux(io.freeze, controlSignalsReg, io.controlSignalsIn)
+    registerRdReg := Mux(io.freeze, registerRdReg, io.registerRdIn)
+    branchTypeReg := Mux(io.freeze, branchTypeReg, io.branchTypeIn)
+    wbWriteReg := Mux(io.freeze, wbWriteReg, io.wbWriteIn)
+    wbRdReg := Mux(io.freeze, wbRdReg, io.wbRdIn)
+    wbRdValReg := Mux(io.freeze, wbRdValReg, io.wbRdValIn)
 
     io.PCOut := PCReg
     io.rs1AdrOut := rs1AdrReg

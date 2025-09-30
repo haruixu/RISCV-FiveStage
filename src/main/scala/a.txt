@@ -1,0 +1,59 @@
+milestone 3:
+problems: load + store not working [SOLVED]: just prevent writing to mem afterl load cuz we are writing nops to memory which fails the test
+deadlock [SOVLED?]: happens with 2 loads => basically, since memRead signal in exbarrier is sent from idbarrier and idbarrier is frozen, it will remain true because now the second load is in mem? Would have thought that we needed another cycle tho.
+cant really change to noops, because the delayed instruction will be affected too?
+
+Q: when we are storing inside barriers, and repeating the same instruction, are we creating a bubble?
+Q: should the instruction repeated be changed to a nop (controlSignals) or should we keep the old signals
+check that write address == read address:
+  add x1, x1, x0 => x1 write adress
+  add x2, x1, x0 => x1 read adress
+stall - only the first two barriers
+have to store a instruction in if barrier with a freeze signal?
+
+priority: ex, mem, ID
+
+problem: might be value from wb to id that has yet to be written to regsiter, cuz this takes one cycle
+
+
+milestone 2: 
+need to pass PC to EX
+
+in EX: create branch cmp, which sends the value as a signal to a mux in mem
+? mem chooses between current PC (so need to pass it through) or the ALU result, then pass it back to IF?
+If needs a new pcIN as well
+
+
+stall -> don't increment program counter and keep fetching same instruction / nops?
+flush -> make it noops
+
+jmp vs branch : absolute vs relative addresses?????? maybe not according to gihtub
+
+bnez => branch not equal zero
+
+- beq and bne work
+beq x28, x29, .L2
+
+- bgt, blt, bnez, beqz work
+bnez x29, .L2
+
+- j works
+j .exit
+
+-ret causes infinite loop because the return address is PC and not PC + 4
+-> looks like you are missing something cuz jal and jalr are pseudo instructions
+might need to modify op1 and op2 selects in EX.scala
+
+main:
+  addi x28, x28, 1
+  addi x29, x29, 1
+  call .L2
+
+.exit:
+  addi x31, x31, 5
+  done
+
+.L2: 
+  addi x4, x4, 1
+  addi x5, x5, 1
+  ret

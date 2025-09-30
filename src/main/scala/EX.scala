@@ -23,6 +23,8 @@ class Execute extends MultiIOModule {
       val EXBarrierWrite = Input(Bool())
       val EXBarrierRdVal = Input(UInt(32.W))
       val EXBarrierRd = Input(UInt(5.W))
+      val EXBarrierLoad = Input(Bool())
+
       // from MEM
       val MEMBarrierWrite = Input(Bool())
       val MEMBarrierRdVal = Input(UInt(32.W))
@@ -36,6 +38,9 @@ class Execute extends MultiIOModule {
       val aluResult = Output(UInt())
       val branch = Output(Bool())
       val branchAluResult = Output(UInt())
+      val freeze = Output(Bool())
+      val prevInstrFreeze = Output(Bool()) // to prevent a sw bubble from storing to mem
+      val storeData = Output(UInt(32.W)) // What is this again?
   })
 
   val branchUnit = Module(new BranchUnit).io
@@ -60,12 +65,17 @@ class Execute extends MultiIOModule {
   fu.EXBarrierWrite := io.EXBarrierWrite
   fu.EXBarrierRdVal := io.EXBarrierRdVal
   fu.EXBarrierRd:= io.EXBarrierRd
+  fu.isPrevInstrLoad := io.EXBarrierLoad
   fu.MEMBarrierWrite := io.MEMBarrierWrite
   fu.MEMBarrierRdVal := io.MEMBarrierRdVal
   fu.MEMBarrierRd:= io.MEMBarrierRd
   fu.IDBarrierWrite := io.WBwrite
   fu.IDBarrierRd := io.WBRd
   fu.IDBarrierRdVal := io.WBRdVal
+
+  io.freeze := fu.freeze
+  io.prevInstrFreeze := fu.prevInstrFreeze
+
   // --- ALU
   alu.op1 := fu.forwardValA 
   when (io.op1Select === Op1Select.PC || io.controlSignals.branch) {
@@ -82,6 +92,8 @@ class Execute extends MultiIOModule {
   io.branchAluResult := alu.aluResult
 
   io.aluResult := alu.aluResult
+
+  io.storeData := fu.forwardValB
 
   /* Output return address up pipeline */
   when (io.controlSignals.jump) {
