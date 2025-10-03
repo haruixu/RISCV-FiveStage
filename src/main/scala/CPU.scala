@@ -54,7 +54,7 @@ class CPU extends MultiIOModule {
   /**
     TODO: Your code here
     */
-   IF.io.PCIn := EX.io.aluResult // NB: Changed this quite recently!!
+   IF.io.PCIn := EX.io.branchAluResult // NB: Changed this quite recently!!
    IF.io.jump := EX.io.branch
    IF.io.freeze := EX.io.freeze // load-use hazard
 

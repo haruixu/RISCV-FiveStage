@@ -99,11 +99,11 @@ class Execute extends MultiIOModule {
 
   alu.aluOp := io.aluOp
 
+  io.storeData := fu.forwardValB
+
   io.branchAluResult := alu.aluResult
 
   io.aluResult := alu.aluResult
-
-  io.storeData := fu.forwardValB
 
   /* Output return address up pipeline */
   // TODO: might need to forward this value
