@@ -33,11 +33,16 @@ class Execute extends MultiIOModule {
       val WBwrite = Input(Bool())
       val WBRdVal = Input(UInt(32.W))
       val WBRd = Input(UInt(5.W))
+
+      // branch mispredict
+      val nextInstrAdr = Input(UInt(32.W)) // address of instruction currently in ID
       
+      // outputs
+      val mispredict = Output(Bool())
 
       val aluResult = Output(UInt())
       val branch = Output(Bool())
-      val branchAluResult = Output(UInt())
+      val branchAluResult = Output(UInt()) // TODO: delete
       val freeze = Output(Bool())
       // val prevInstrFreeze = Output(Bool()) // Can delete: to prevent a sw bubble from storing to mem, but nop insertion fixes this
       val storeData = Output(UInt(32.W)) // store data (rs2) for store instr.
@@ -48,13 +53,18 @@ class Execute extends MultiIOModule {
   val fu = Module(new ForwardingUnit).io
 
   // --- BU
-  branchUnit.op1 := io.op1
-  branchUnit.op2 := io.op2
+  branchUnit.op1 := fu.forwardValA
+  branchUnit.op2 := fu.forwardValB
   branchUnit.branchType := io.branchType
 
   io.branch := (branchUnit.branch && io.controlSignals.branch) || io.controlSignals.jump
   when (io.branch) {
-    // printf("%b", branchUnit.branch)
+    // TODO: compare alu result with id-barrier pc
+    // if different, flush if-barrier and id-barrier ??? (nop)
+    // AND update program counter to new address, though this might already be done
+    io.mispredict := true.B
+  } .otherwise {
+    io.mispredict := false.B
   }
 
   // --- FU
@@ -96,6 +106,7 @@ class Execute extends MultiIOModule {
   io.storeData := fu.forwardValB
 
   /* Output return address up pipeline */
+  // TODO: might need to forward this value
   when (io.controlSignals.jump) {
     io.aluResult := io.PCIn + 4.U 
   }

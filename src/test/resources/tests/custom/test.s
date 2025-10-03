@@ -1,6 +1,6 @@
 main:
-  addi x28, x28, 1
-  addi x29, x29, 2 
+  addi x28, x28, 10
+  addi x29, x29, 11
   beq x28, x29, .L2
   done
 
@@ -9,8 +9,6 @@ main:
   done
 
 .L2: 
-  addi x4, x4, 1
-  addi x5, x5, 1
   j .exit
   done
 

@@ -54,13 +54,16 @@ class CPU extends MultiIOModule {
   /**
     TODO: Your code here
     */
-   IF.io.PCIn := EXBarrier.PCOut
-   IF.io.jump := EXBarrier.jumpOut
+   IF.io.PCIn := EX.io.aluResult // NB: Changed this quite recently!!
+   IF.io.jump := EX.io.branch
    IF.io.freeze := EX.io.freeze // load-use hazard
 
    IFBarrier.instructionIn  := IF.io.instructionOut
    IFBarrier.PCIn  := IF.io.PC
+   // forwarding
    IFBarrier.freeze := EX.io.freeze
+   // mispredict
+   IFBarrier.flush := EX.io.mispredict
 
    ID.io.instructionIn := IFBarrier.instructionOut
 
@@ -82,14 +85,17 @@ class CPU extends MultiIOModule {
    IDBarrier.controlSignalsIn := ID.io.controlSignals
    IDBarrier.registerRdIn := ID.io.registerRd
    IDBarrier.branchTypeIn := ID.io.branchType
+
    //forwarding
    IDBarrier.wbWriteIn := MEMBarrier.writeEnable
    IDBarrier.wbRdIn := MEMBarrier.registerRdOut
    IDBarrier.wbRdValIn := MEMBarrier.aluResultOut
    IDBarrier.freeze := EX.io.freeze
-  //  IDBarrier.instructionIn := IFBarrier.instructionOut // strictly testing
    EXBarrier.freeze := EX.io.freeze
-
+   //  IDBarrier.instructionIn := IFBarrier.instructionOut // strictly testing
+   // mispredict
+   IDBarrier.flush := EX.io.mispredict
+   
    EX.io.PCIn := IDBarrier.PCOut
    EX.io.op1 := IDBarrier.readData1Out
    EX.io.op2 := IDBarrier.readData2Out
@@ -112,6 +118,8 @@ class CPU extends MultiIOModule {
    EX.io.WBwrite := IDBarrier.wbWriteOut
    EX.io.WBRdVal := IDBarrier.wbRdValOut
    EX.io.WBRd := IDBarrier.wbRdOut
+   // mispredict
+   EX.io.nextInstrAdr := IFBarrier.PCOut // PC in ID
 
    EXBarrier.PCIn := EX.io.branchAluResult
    EXBarrier.dataIn := EX.io.storeData

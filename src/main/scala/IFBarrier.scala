@@ -7,7 +7,11 @@ class IFBarrier extends MultiIOModule {
     val io =  IO(new Bundle {
         val instructionIn = Input(new Instruction)
         val PCIn = Input(UInt())
+
+        // load-instr forwarding
         val freeze = Input(Bool())
+        // mispredict
+        val flush = Input(Bool())
 
         val instructionOut = Output(new Instruction)
         val PCOut = Output(UInt())
@@ -21,19 +25,28 @@ class IFBarrier extends MultiIOModule {
 
     PCRegister := Mux(io.freeze, PCRegister, io.PCIn)
 
-    // since instructions are not usually stored in the barrier, we save the previous instruction in a "stall" regster
-    // the reg value is used the cycle after the freeze
-    // we dont use it during the freeze, because this would basically "skip" the instruction we want to save in ID
-    // in other words, we would use the ex instruction, and then suddenly jump to the if instruction, where the id gets erased
+
+    /* 
+    Since instructions are not usually stored in the barrier, we save the previous instruction in a "stall" regster
+    the reg value is used the cycle after the freeze
+    we dont use it during the freeze, because this would basically "skip" the instruction we want to save in ID
+    in other words, we would use the ex instruction, and then suddenly jump to the if instruction, hence erasing the id instr.
+     */
+    instructionReg := io.instructionIn
+
     prevIssuedFreeze := false.B
     when (io.freeze) {
         prevIssuedFreeze := true.B
     }
-    instructionReg := io.instructionIn
+
 
     io.PCOut := PCRegister
-    // io.instructionOut := io.instructionIn
     io.instructionOut := Mux(prevIssuedFreeze, instructionReg, io.instructionIn)
+
+    // TODO: this apparently does not work
+    when(io.flush) {
+        io.instructionOut := Instruction.NOP
+    }
 }
 
 

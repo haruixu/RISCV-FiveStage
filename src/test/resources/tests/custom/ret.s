@@ -1,4 +1,3 @@
-
 main:
   addi x28, x28, 10
   addi x29, x29, 1

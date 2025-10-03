@@ -24,6 +24,8 @@ class IDBarrier extends MultiIOModule {
       val wbRdValIn = Input(UInt(32.W))
       val wbRdIn = Input(UInt(5.W))
       val freeze = Input(Bool())
+      // mispredict
+      val flush = Input(Bool())
 
       // val instructionOut = Output(new Instruction)
       val PCOut = Output(UInt(32.W))
@@ -91,4 +93,14 @@ class IDBarrier extends MultiIOModule {
     io.wbWriteOut := wbWriteReg
     io.wbRdOut := wbRdReg
     io.wbRdValOut := wbRdValReg
+
+
+    val test = RegInit(Bool(), false.B) // simulates the instr. from if barrier 
+    test := io.flush
+    // val test = RegNext(io.flush) // simulates the instr. from if barrier 
+    // cuz not insertion is not working. this works for branch, but not for mispredict
+    // nvm, i think since i used x1 and x2 it passed, but not with x28 and x29
+    when(io.flush || test) {
+      controlSignalsReg := ControlSignals.nop
+    }
 }

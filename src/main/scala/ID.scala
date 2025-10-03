@@ -38,7 +38,7 @@ class InstructionDecode extends MultiIOModule {
        val controlSignals = Output(new ControlSignals)
        val registerRd = Output(UInt(5.W))
        val branchType = Output(UInt(3.W))
-       val stall = Output(Bool()) // upon branch or jump instruction
+      //  val stall = Output(Bool()) // upon branch or jump instruction
     }
   )
 
@@ -90,7 +90,7 @@ class InstructionDecode extends MultiIOModule {
   )).asUInt()
 
   io.branchType := decoder.branchType
-  io.stall := io.controlSignals.jump || io.controlSignals.branch
+  // io.stall := io.controlSignals.jump || io.controlSignals.branch
 
   io.controlSignals := decoder.controlSignals
 }

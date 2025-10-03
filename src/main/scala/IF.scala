@@ -53,8 +53,7 @@ class InstructionFetch extends MultiIOModule {
 
   when(io.jump) {
     PC := io.PCIn
-  }
-  when (io.freeze) {
+  }.elsewhen (io.freeze) {
     PC := PC 
   }
 
