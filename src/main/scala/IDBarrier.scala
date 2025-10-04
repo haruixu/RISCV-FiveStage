@@ -73,9 +73,10 @@ class IDBarrier extends MultiIOModule {
     controlSignalsReg := Mux(io.freeze, controlSignalsReg, io.controlSignalsIn)
     registerRdReg := Mux(io.freeze, registerRdReg, io.registerRdIn)
     branchTypeReg := Mux(io.freeze, branchTypeReg, io.branchTypeIn)
-    wbWriteReg := Mux(io.freeze, wbWriteReg, io.wbWriteIn)
-    wbRdReg := Mux(io.freeze, wbRdReg, io.wbRdIn)
-    wbRdValReg := Mux(io.freeze, wbRdValReg, io.wbRdValIn)
+
+    wbWriteReg := io.wbWriteIn
+    wbRdReg := io.wbRdIn
+    wbRdValReg := io.wbRdValIn
 
     io.PCOut := PCReg
     io.rs1AdrOut := rs1AdrReg
