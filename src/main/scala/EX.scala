@@ -42,7 +42,7 @@ class Execute extends MultiIOModule {
 
       val aluResult = Output(UInt())
       val branch = Output(Bool())
-      val branchAluResult = Output(UInt()) // TODO: delete
+      val branchAluResult = Output(UInt())
       val freeze = Output(Bool())
       // val prevInstrFreeze = Output(Bool()) // Can delete: to prevent a sw bubble from storing to mem, but nop insertion fixes this
       val storeData = Output(UInt(32.W)) // store data (rs2) for store instr.
@@ -58,7 +58,7 @@ class Execute extends MultiIOModule {
   branchUnit.branchType := io.branchType
 
   io.branch := (branchUnit.branch && io.controlSignals.branch) || io.controlSignals.jump
-  when (io.branch) {
+  when (io.branch && !fu.freeze) {
     // TODO: compare alu result with id-barrier pc
     // if different, flush if-barrier and id-barrier ??? (nop)
     // AND update program counter to new address, though this might already be done
@@ -111,3 +111,5 @@ class Execute extends MultiIOModule {
     io.aluResult := io.PCIn + 4.U 
   }
 }
+
+// TODO: try to debug padded vs nopadded and see the seuqnce for each test

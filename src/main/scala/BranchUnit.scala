@@ -19,7 +19,7 @@ class BranchUnit extends MultiIOModule {
     neq  -> (io.op1 =/= io.op2),
     gte  -> (io.op1.asSInt() >= io.op2.asSInt()),
     lt   -> (io.op1.asSInt() < io.op2.asSInt()),
-    gteu -> (io.op1 > io.op2),
+    gteu -> (io.op1 >= io.op2),
     ltu  -> (io.op1 < io.op2)
     )
 

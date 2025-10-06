@@ -25,7 +25,6 @@ class IFBarrier extends MultiIOModule {
 
     PCRegister := Mux(io.freeze, PCRegister, io.PCIn)
 
-
     /* 
     Since instructions are not usually stored in the barrier, we save the previous instruction in a "stall" regster
     the reg value is used the cycle after the freeze

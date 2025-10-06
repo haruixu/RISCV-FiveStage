@@ -37,7 +37,10 @@ class EXBarrier extends MultiIOModule {
     registerRdInReg := io.registerRdIn
     jumpReg := io.jumpIn
     
-    when(io.freeze) {
+    /* 
+    Upon freeze, the instruction in EX must be flushed. Thus, in the next cycle, when it is in MEM (EXBarrier), we wipe the control signals
+     */
+    when(io.freeze) { 
       controlSignalsReg := ControlSignals.nop
     }
 
