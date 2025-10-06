@@ -59,9 +59,6 @@ class Execute extends MultiIOModule {
 
   io.branch := (branchUnit.branch && io.controlSignals.branch) || io.controlSignals.jump
   when (io.branch && !fu.freeze) {
-    // TODO: compare alu result with id-barrier pc
-    // if different, flush if-barrier and id-barrier ??? (nop)
-    // AND update program counter to new address, though this might already be done
     io.mispredict := true.B
   } .otherwise {
     io.mispredict := false.B
