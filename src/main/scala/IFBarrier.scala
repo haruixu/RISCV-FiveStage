@@ -43,9 +43,9 @@ class IFBarrier extends MultiIOModule {
     io.instructionOut := Mux(prevIssuedFreeze, instructionReg, io.instructionIn)
 
     // TODO: this apparently does not work
-    when(io.flush) {
-        io.instructionOut := Instruction.NOP
-    }
+    // when(io.flush) {
+    //     io.instructionOut := Instruction.NOP
+    // }
 }
 
 
