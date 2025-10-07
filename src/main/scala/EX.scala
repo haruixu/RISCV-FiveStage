@@ -103,10 +103,7 @@ class Execute extends MultiIOModule {
   io.aluResult := alu.aluResult
 
   /* Output return address up pipeline */
-  // TODO: might need to forward this value
   when (io.controlSignals.jump) {
     io.aluResult := io.PCIn + 4.U 
   }
 }
-
-// TODO: try to debug padded vs nopadded and see the seuqnce for each test

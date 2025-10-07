@@ -28,14 +28,21 @@ class ForwardingUnit extends MultiIOModule {
         // val prevInstrFreeze = Output(Bool()) // delayed one cycle after freeze signal
     })
 
-    // val prevInstrFreezeReg = RegInit(Bool(), false.B)
+    val prevInstrFreezeReg = RegInit(Bool(), false.B)
+    val forwardAReg = RegNext(io.forwardValA)
+    val forwardBReg = RegNext(io.forwardValB)
 
     io.forwardValA := io.op1
     io.forwardValB := io.op2
     io.freeze := false.B
 
-    // prevInstrFreezeReg := io.freeze // TODO: fix!!!
+    prevInstrFreezeReg := io.freeze
     // io.prevInstrFreeze := prevInstrFreezeReg
+    
+    when (prevInstrFreezeReg) {
+        io.forwardValA := forwardAReg
+        io.forwardValB := forwardBReg
+    }
 
     when (io.IDBarrierWrite && io.IDBarrierRd =/= 0.U && io.IDBarrierRd === io.rs1) {
         io.forwardValA := io.IDBarrierRdVal
@@ -44,10 +51,10 @@ class ForwardingUnit extends MultiIOModule {
         io.forwardValB := io.IDBarrierRdVal
     } 
     when (io.MEMBarrierWrite && io.MEMBarrierRd =/= 0.U && io.MEMBarrierRd === io.rs1) {
-        io.forwardValA := io.MEMBarrierRdVal
+            io.forwardValA := io.MEMBarrierRdVal
     } 
     when (io.MEMBarrierWrite && io.MEMBarrierRd =/= 0.U && io.MEMBarrierRd === io.rs2) {
-        io.forwardValB := io.MEMBarrierRdVal
+            io.forwardValB := io.MEMBarrierRdVal
     } 
     when (io.EXBarrierWrite && io.EXBarrierRd =/= 0.U && io.EXBarrierRd === io.rs1) {
         when (io.isPrevInstrLoad) {
