@@ -1,6 +1,57 @@
+general stuff:
+
+Q: ret statements, do i need to think about forwarding?
+for milestone 4, its just as simple as adding nops no or are there other considerations to do?
+
+ALWAYS USE WHEN WITH OTHERWISE, else the order of your code matters:
+io.a := b
+when (io.condition) {
+  io.a := c
+}
+
+when (io.condition) {
+  io.a := c
+}
+io.a := b
+
+for case 2, the assignment of b will ALWAYS dominate. its like writing:
+
+if (condition) {
+  a = b
+}
+a = c
+
+a = c will always dominate. using an else clause would solve this.
+
+milestone 4:
+problem: branch after load does not flush the two instr. after the branch
+main: 
+    addi x29, x29, 4 [lw x29, 0(x0)]
+    lw x28, 0(x0)
+    beq x28, x29, .exit
+    addi x30, x30, 1
+    addi x30, x30, 2
+    done
+
+.exit: 
+    addi x30, x30, 5
+    addi x30, x30, 10
+    done
+
+#memset 0x0, 4
+now, the mem barrier forwardB is overwriting forward A after stall since the forwarding of A is not saved during freeze
+problem: jump after branch? writing return address before branch is resolved -- not tested yet
+branch.s vs mispredict.s : using the extra register in id-barrier makes branch.s work but not mispredict and vice vers
+--> [SOLVED] - if-barrier nop seemingly does not behave as a nop, just use idbarrier nop instead twice
+
+assume not taken (sequential reads) and then issue warning to if and idbarriers of the wrong instr when wrong
+
+so we basically calculate branch address in ex and compare with address for previous instruction (should be in if-barrier?). if not same, convert to nops
+
 milestone 3:
 problems: load + store not working [SOLVED]: just prevent writing to mem afterl load cuz we are writing nops to memory which fails the test
 deadlock [SOVLED?]: happens with 2 loads => basically, since memRead signal in exbarrier is sent from idbarrier and idbarrier is frozen, it will remain true because now the second load is in mem? Would have thought that we needed another cycle tho.
+deadlock [SOLVED]: just add nops in exbarrier (the ex instr after the load that has to be "wiped"). When we check prevInstrLoad in EXBarrier this would be false, so we chiiiling. this solved the deadlock
 cant really change to noops, because the delayed instruction will be affected too?
 
 Q: when we are storing inside barriers, and repeating the same instruction, are we creating a bubble?
@@ -57,3 +108,86 @@ main:
   addi x4, x4, 1
   addi x5, x5, 1
   ret
+
+
+square.s
+main:
+	addi	sp,sp,-32
+	sw	ra,28(sp)
+	sw	s0,24(sp)
+	sw	s1,20(sp)
+	addi	s0,sp,32
+	li	a5,6
+	sw	a5,-20(s0)
+	li	a5,-2
+	sw	a5,-24(s0)
+	li	a5,-1
+	sw	a5,-28(s0)
+	li	a5,7
+	sw	a5,-32(s0)
+	lw	a4,-20(s0)
+	lw	a5,-24(s0)
+	add	a5,a4,a5
+	mv	a0,a5
+	call	square
+	mv	s1,a0
+	lw	a4,-28(s0)
+	lw	a5,-32(s0)
+	add	a5,a4,a5
+	mv	a0,a5
+	call	square // problem here in tandem with 38
+	mv	a5,a0
+	ble	s1,a5,.L8
+	lw	a5,-20(s0)
+	j	.L9
+.L8:
+	lw	a5,-28(s0)
+.L9:
+	mv	a0,a5
+	lw	ra,28(sp)
+	lw	s0,24(sp)
+	lw	s1,20(sp)
+	addi	sp,sp,32
+	jr	ra // problem
+mul:
+	addi	sp,sp,-48
+	sw	s0,44(sp)
+	addi	s0,sp,48
+	sw	a0,-36(s0)
+	sw	a1,-40(s0)
+	sw	zero,-20(s0)
+	sw	zero,-28(s0)
+	sw	zero,-24(s0)
+	j	.L2
+.L3:
+	lw	a4,-20(s0) // loop back to here
+	lw	a5,-40(s0)
+	add	a5,a4,a5
+	sw	a5,-20(s0)
+	lw	a5,-24(s0)
+	addi	a5,a5,1
+	sw	a5,-24(s0)
+.L2:
+	lw	a4,-24(s0)
+	lw	a5,-36(s0)
+	blt	a4,a5,.L3 // => problem
+	lw	a5,-20(s0)
+	mv	a0,a5
+	lw	s0,44(sp)
+	addi	sp,sp,48
+	jr	ra
+square:
+	addi	sp,sp,-32
+	sw	ra,28(sp)
+	sw	s0,24(sp)
+	addi	s0,sp,32
+	sw	a0,-20(s0)
+	lw	a1,-20(s0)
+	lw	a0,-20(s0)
+	call	mul
+	mv	a5,a0
+	mv	a0,a5
+	lw	ra,28(sp)
+	lw	s0,24(sp)
+	addi	sp,sp,32
+	jr	ra
