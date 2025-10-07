@@ -24,6 +24,10 @@ a = c
 a = c will always dominate. using an else clause would solve this.
 
 milestone 4:
+ok so many issues. one of them was sending mispredict signal on a freeze signal, which was shit. we only send it at the second cycle
+antoher was nopping, which didnt work in if. solved by doing it twice in id barrier
+third was forwarding values not being preserved doing freeze e.g for load branch. in cycle 1, value a was correct, but in cycle 2 value b was correct and since value a used the same barrier value, it was overwritten by b so the branch comparison never worked out because they were off by one.
+
 problem: branch after load does not flush the two instr. after the branch
 main: 
     addi x29, x29, 4 [lw x29, 0(x0)]
