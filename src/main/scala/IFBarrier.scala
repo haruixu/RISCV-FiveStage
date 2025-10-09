@@ -42,10 +42,11 @@ class IFBarrier extends MultiIOModule {
     io.PCOut := PCRegister
     io.instructionOut := Mux(prevIssuedFreeze, instructionReg, io.instructionIn)
 
-    // TODO: this apparently does not work
-    // when(io.flush) {
-    //     io.instructionOut := Instruction.NOP
-    // }
+    /* Need to delay by one cycle, since the instruction fetched is delayed by one cycle, meaning that instrOut is for the prev instruction. Recall this is why we delay the PC in this barrier*/
+    val prevInstrFlush = RegNext(io.flush)
+    when(prevInstrFlush) {
+        io.instructionOut := Instruction.NOP
+    }
 }
 
 
