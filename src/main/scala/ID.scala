@@ -22,10 +22,43 @@ class InstructionDecode extends MultiIOModule {
         * TODO: Your code here.
         */
        val instructionIn = Input(new Instruction)
+       val PCIn = Input(UInt(32.W))
 
        val writeEnable = Input(Bool())
        val writeBackData = Input(UInt(32.W))
        val writeAddress = Input(UInt(5.W))
+
+       // from EX
+       val EXBarrierWrite = Input(Bool())
+       val EXBarrierRdVal = Input(UInt(32.W))
+       val EXBarrierRd = Input(UInt(5.W))
+       val EXBarrierLoad = Input(Bool())
+
+       // from MEM
+       val MEMBarrierWrite = Input(Bool())
+       val MEMBarrierRdVal = Input(UInt(32.W))
+       val MEMBarrierRd = Input(UInt(5.W))
+       //from ID(WB) that has yet to written to register file
+       val WBwrite = Input(Bool())
+       val WBRdVal = Input(UInt(32.W))
+       val WBRd = Input(UInt(5.W))
+
+       // from IDBarrier (prev instr. in EX stage)
+       val isIDBarrierLoad = Input(Bool())
+       val IDBarrierRd = Input(UInt(5.W))
+
+       /* 
+        * forward values from EX. For situations like:
+	* lw	a5,0(a5)
+        * andi	a4,a5,1 
+	* bnez	a4,.L14
+        * For fast branch handling, a4 won't be ready in time in the EXBarrier, so we must foward directly from EX
+        */
+       val EXWrite = Input(Bool())
+       val EXRdVal = Input(UInt(32.W))
+
+       val freezeIn = Input(Bool())
+
 
        val rs1Adr = Output(UInt(5.W))
        val rs2Adr = Output(UInt(5.W))
@@ -38,7 +71,10 @@ class InstructionDecode extends MultiIOModule {
        val controlSignals = Output(new ControlSignals)
        val registerRd = Output(UInt(5.W))
        val branchType = Output(UInt(3.W))
-      //  val stall = Output(Bool()) // upon branch or jump instruction
+       val branchPC = Output(UInt(32.W)) // branch address
+       val branch = Output(Bool())
+       val mispredict = Output(Bool())
+       val freeze = Output(Bool())
     }
   )
 
@@ -90,7 +126,69 @@ class InstructionDecode extends MultiIOModule {
   )).asUInt()
 
   io.branchType := decoder.branchType
-  // io.stall := io.controlSignals.jump || io.controlSignals.branch
 
   io.controlSignals := decoder.controlSignals
+
+  /* BEQ and BNE instruction evaluations inside ID stage to reduce branch penalty from 2 to 1 cycles */
+  val alu = Module(new ALU).io
+  val fu = Module(new ForwardingUnit).io
+
+  alu.op1 := io.PCIn
+  alu.op2 := io.imm
+  alu.aluOp := ALUOps.ADD
+
+  io.branchPC := alu.aluResult
+  io.branch := false.B
+  io.mispredict := false.B
+
+  fu.rs1 := 0.U
+  fu.rs2 := 0.U
+  // Only really care about forwarding if id has a branch instruction
+  when (io.controlSignals.branch) {
+    fu.rs1 := io.rs1Adr
+    fu.rs2 := io.rs2Adr
+  }
+  fu.op1 := io.readData1
+  fu.op2 := io.readData2
+  fu.EXBarrierWrite := io.EXBarrierWrite
+  fu.EXBarrierRdVal := io.EXBarrierRdVal
+  fu.EXBarrierRd:= io.EXBarrierRd
+  fu.isEXBarrierLoad := io.EXBarrierLoad
+  fu.MEMBarrierWrite := io.MEMBarrierWrite
+  fu.MEMBarrierRdVal := io.MEMBarrierRdVal
+  fu.MEMBarrierRd:= io.MEMBarrierRd
+  fu.IDBarrierWrite := io.WBwrite
+  fu.IDBarrierRd := io.WBRd
+  fu.IDBarrierRdVal := io.WBRdVal
+  fu.isIDBarrierLoad := io.isIDBarrierLoad
+  fu.EX := io.IDBarrierRd
+  fu.freezeIn := io.freezeIn
+
+  // TODO: account for mispredict
+
+  val op1 = Wire(UInt(32.W))
+  val op2 = Wire(UInt(32.W))
+
+  op1 := fu.forwardValA
+  op2 := fu.forwardValB
+
+  when(io.rs1Adr === io.IDBarrierRd && io.IDBarrierRd =/= 0.U && io.EXWrite) {
+    op1 := io.EXRdVal
+  }
+  when(io.rs2Adr === io.IDBarrierRd && io.IDBarrierRd =/= 0.U && io.EXWrite) {
+    op2 := io.EXRdVal
+  }
+
+  val isEqual = Wire(Bool())
+  isEqual := op1 === op2
+  val isBeq = Wire(Bool())
+  isBeq := io.branchType === branchType.beq 
+  val isBne = Wire(Bool())
+  isBne := io.branchType === branchType.neq
+  io.branch := io.controlSignals.branch && ((isBeq && isEqual) || (isBne && !isEqual))
+  when (io.branch && !fu.freeze) {
+    io.mispredict := true.B
+  }
+
+  io.freeze := fu.freeze && (isBne || isBeq)
 }

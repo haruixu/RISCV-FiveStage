@@ -47,29 +47,8 @@ class InstructionFetch extends MultiIOModule {
     * You should expand on or rewrite the code below.
     */
 
-  /* 
-  * Store jump/branc adr PC in case of freeze and jump simulatenously e.g load followed by a branch instr.
-  * We want to freeze the PC, as well as remembering the PC we are jumping to.
-  */
-  // val PCStored = RegInit(UInt(32.W), 0.U)
-  // PCStored := 0.U
-  // printf("%d\n", PCStored)
-
   io.PC := PC
 
-  // when (io.jump && io.freeze) {
-  //   PC := PC
-  //   PCStored := io.PCIn
-  // }.elsewhen (io.freeze) {
-  //   PC := PC 
-  // }.elsewhen(PCStored =/= 0.U) {
-  //   PC := PCStored
-  // }.elsewhen(io.jump) {
-  //   PC := io.PCIn
-  // }.otherwise {
-  //   PC := PC + 4.U
-  // }
-  //
   when (io.freeze) {
     PC := PC
   }.elsewhen (io.jump) {

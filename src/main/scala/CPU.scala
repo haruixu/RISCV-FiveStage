@@ -54,23 +54,46 @@ class CPU extends MultiIOModule {
   /**
     TODO: Your code here
     */
-   IF.io.PCIn := EX.io.branchAluResult // NB: Changed this quite recently!!
-   IF.io.jump := EX.io.branch
-   IF.io.freeze := EX.io.freeze // load-use hazard
+   IF.io.PCIn := Mux(ID.io.branch, ID.io.branchPC, EX.io.branchAluResult)
+   IF.io.jump := EX.io.branch || ID.io.branch
+   IF.io.freeze := EX.io.freeze || ID.io.freeze // load-use hazard
+
 
    IFBarrier.instructionIn  := IF.io.instructionOut
    IFBarrier.PCIn  := IF.io.PC
    // forwarding
-   IFBarrier.freeze := EX.io.freeze
+   IFBarrier.freeze := EX.io.freeze || ID.io.freeze
    // mispredict
-   IFBarrier.flush := EX.io.mispredict
+   IFBarrier.flush := EX.io.mispredict || ID.io.mispredict
 
    ID.io.instructionIn := IFBarrier.instructionOut
+   ID.io.PCIn := IFBarrier.PCOut
 
    // --- loop back to start
    ID.io.writeEnable := MEMBarrier.writeEnable 
    ID.io.writeBackData := MEMBarrier.aluResultOut
    ID.io.writeAddress := MEMBarrier.registerRdOut
+   // ---
+
+   // --- faster branch handling
+   ID.io.EXBarrierWrite := EXBarrier.controlSignalsOut.regWrite
+   ID.io.EXBarrierRdVal := EXBarrier.aluResultOut
+   ID.io.EXBarrierRd := EXBarrier.registerRdOut
+   ID.io.EXBarrierLoad := EXBarrier.controlSignalsOut.memRead
+   ID.io.MEMBarrierWrite := MEMBarrier.controlSignalsOut.regWrite
+   ID.io.MEMBarrierRdVal := MEMBarrier.aluResultOut
+   ID.io.MEMBarrierRd := MEMBarrier.registerRdOut
+   ID.io.isIDBarrierLoad := IDBarrier.controlSignalsOut.memRead
+   ID.io.IDBarrierRd := IDBarrier.registerRdOut
+   // not sure if this is necessary
+   ID.io.WBwrite := IDBarrier.wbWriteOut
+   ID.io.WBRdVal := IDBarrier.wbRdValOut
+   ID.io.WBRd := IDBarrier.wbRdOut
+
+   ID.io.EXWrite := IDBarrier.controlSignalsOut.regWrite
+   ID.io.EXRdVal := EX.io.aluResult
+
+   ID.io.freezeIn := EX.io.freeze
    // ---
 
    IDBarrier.PCIn := IFBarrier.PCOut

@@ -72,13 +72,16 @@ class Execute extends MultiIOModule {
   fu.EXBarrierWrite := io.EXBarrierWrite
   fu.EXBarrierRdVal := io.EXBarrierRdVal
   fu.EXBarrierRd:= io.EXBarrierRd
-  fu.isPrevInstrLoad := io.EXBarrierLoad
+  fu.isEXBarrierLoad := io.EXBarrierLoad
   fu.MEMBarrierWrite := io.MEMBarrierWrite
   fu.MEMBarrierRdVal := io.MEMBarrierRdVal
   fu.MEMBarrierRd:= io.MEMBarrierRd
   fu.IDBarrierWrite := io.WBwrite
   fu.IDBarrierRd := io.WBRd
   fu.IDBarrierRdVal := io.WBRdVal
+  fu.isIDBarrierLoad := false.B
+  fu.EX := 0.U
+  fu.freezeIn := false.B
 
   io.freeze := fu.freeze
   // io.prevInstrFreeze := fu.prevInstrFreeze

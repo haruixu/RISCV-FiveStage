@@ -23,6 +23,15 @@ a = c
 
 a = c will always dominate. using an else clause would solve this.
 
+milestone 5:
+predictor vs id branch
+predictor is weird, because we are predicting inside IF, but we won't know if the instr. is a branch before ID, so do we always predict then?
+id branch is maybe worse, because we still have to think about freezing and forwarding, but now we have to wait 2 cycles instead of one???
+ask babis what is recommended - least work
+
+1. need to freeze if load was two cycles ago 
+2. need to forward values just like in ex
+
 milestone 4:
 ok so many issues. one of them was sending mispredict signal on a freeze signal, which was shit. we only send it at the second cycle
 antoher was nopping, which didnt work in if. solved by doing it twice in id barrier
