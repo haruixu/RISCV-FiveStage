@@ -57,9 +57,6 @@ class InstructionDecode extends MultiIOModule {
        val EXWrite = Input(Bool())
        val EXRdVal = Input(UInt(32.W))
 
-       val freezeIn = Input(Bool())
-
-
        val rs1Adr = Output(UInt(5.W))
        val rs2Adr = Output(UInt(5.W))
        val readData1    = Output(UInt(32.W))
@@ -162,9 +159,6 @@ class InstructionDecode extends MultiIOModule {
   fu.IDBarrierRdVal := io.WBRdVal
   fu.isIDBarrierLoad := io.isIDBarrierLoad
   fu.EX := io.IDBarrierRd
-  fu.freezeIn := io.freezeIn
-
-  // TODO: account for mispredict
 
   val op1 = Wire(UInt(32.W))
   val op2 = Wire(UInt(32.W))
@@ -172,6 +166,7 @@ class InstructionDecode extends MultiIOModule {
   op1 := fu.forwardValA
   op2 := fu.forwardValB
 
+  /* Lazy implementation of forwarding from EX. Could have been inside the forwarding Uint */
   when(io.rs1Adr === io.IDBarrierRd && io.IDBarrierRd =/= 0.U && io.EXWrite) {
     op1 := io.EXRdVal
   }
@@ -180,15 +175,16 @@ class InstructionDecode extends MultiIOModule {
   }
 
   val isEqual = Wire(Bool())
-  isEqual := op1 === op2
   val isBeq = Wire(Bool())
-  isBeq := io.branchType === branchType.beq 
   val isBne = Wire(Bool())
+  isEqual := op1 === op2
+  isBeq := io.branchType === branchType.beq 
   isBne := io.branchType === branchType.neq
+
   io.branch := io.controlSignals.branch && ((isBeq && isEqual) || (isBne && !isEqual))
   when (io.branch && !fu.freeze) {
     io.mispredict := true.B
   }
 
-  io.freeze := fu.freeze && (isBne || isBeq)
+  io.freeze := fu.freeze && (isBne || isBeq) /* Only freeze if the instruction is a eq/neq branch, otherwise we won't do any calcs*/
 }

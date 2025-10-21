@@ -92,8 +92,6 @@ class CPU extends MultiIOModule {
 
    ID.io.EXWrite := IDBarrier.controlSignalsOut.regWrite
    ID.io.EXRdVal := EX.io.aluResult
-
-   ID.io.freezeIn := EX.io.freeze
    // ---
 
    IDBarrier.PCIn := IFBarrier.PCOut

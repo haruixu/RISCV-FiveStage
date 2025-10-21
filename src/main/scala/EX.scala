@@ -44,7 +44,6 @@ class Execute extends MultiIOModule {
       val branch = Output(Bool())
       val branchAluResult = Output(UInt())
       val freeze = Output(Bool())
-      // val prevInstrFreeze = Output(Bool()) // Can delete: to prevent a sw bubble from storing to mem, but nop insertion fixes this
       val storeData = Output(UInt(32.W)) // store data (rs2) for store instr.
   })
 
@@ -81,7 +80,6 @@ class Execute extends MultiIOModule {
   fu.IDBarrierRdVal := io.WBRdVal
   fu.isIDBarrierLoad := false.B
   fu.EX := 0.U
-  fu.freezeIn := false.B
 
   io.freeze := fu.freeze
   // io.prevInstrFreeze := fu.prevInstrFreeze

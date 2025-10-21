@@ -19,7 +19,7 @@ import LogParser._
 
 object Manifest {
 
-  val singleTest = "test.s"
+  val singleTest = "idk.s"
 
   val nopPadded = false
 
