@@ -16,14 +16,12 @@ class ForwardingUnit extends MultiIOModule {
         val MEMBarrierRdVal = Input(UInt(32.W))
         val MEMBarrierWrite = Input(Bool())
         val MEMBarrierRd = Input(UInt(5.W))
-        val IDBarrierRdVal = Input(UInt(32.W)) // TODO: rename to WB values
-        val IDBarrierWrite = Input(Bool())
-        val IDBarrierRd = Input(UInt(5.W))
-        val isEXBarrierLoad = Input(Bool()) // TODO: accounts for both ex and id stage hazards so rename to is EXBarrierLoad
-        // val IDval = Input(UInt(32.W)) // if the value has not been written yet in decode
+        val WBRdVal = Input(UInt(32.W)) // IDBarrier values that are to be written back
+        val WBWrite = Input(Bool())
+        val WBRd = Input(UInt(5.W))
+        val isEXBarrierLoad = Input(Bool())
         val isIDBarrierLoad = Input(Bool())
-        // id barrierRd TODO:  rename!!!
-        val EX = Input(UInt(5.W))
+        val IDBarrierRd = Input(UInt(5.W)) // pipeline register value from ID
 
         val forwardValA = Output(UInt(32.W))
         val forwardValB = Output(UInt(32.W))
@@ -45,11 +43,11 @@ class ForwardingUnit extends MultiIOModule {
         io.forwardValB := forwardBReg
     }
 
-    when (io.IDBarrierWrite && io.IDBarrierRd =/= 0.U && io.IDBarrierRd === io.rs1) {
-        io.forwardValA := io.IDBarrierRdVal
+    when (io.WBWrite && io.WBRd =/= 0.U && io.WBRd === io.rs1) {
+        io.forwardValA := io.WBRdVal
     } 
-    when (io.IDBarrierWrite && io.IDBarrierRd =/= 0.U && io.IDBarrierRd === io.rs2) {
-        io.forwardValB := io.IDBarrierRdVal
+    when (io.WBWrite && io.WBRd =/= 0.U && io.WBRd === io.rs2) {
+        io.forwardValB := io.WBRdVal
     } 
     when (io.MEMBarrierWrite && io.MEMBarrierRd =/= 0.U && io.MEMBarrierRd === io.rs1) {
             io.forwardValA := io.MEMBarrierRdVal
@@ -70,7 +68,7 @@ class ForwardingUnit extends MultiIOModule {
             io.forwardValB := io.EXBarrierRdVal
     }
 
-    when(io.isIDBarrierLoad && io.EX =/= 0.U && (io.EX === io.rs1 || io.EX === io.rs2)) {
+    when(io.isIDBarrierLoad && io.IDBarrierRd =/= 0.U && (io.IDBarrierRd === io.rs1 || io.IDBarrierRd === io.rs2)) {
         io.freeze := true.B
     }
 }

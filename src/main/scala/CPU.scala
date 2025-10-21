@@ -30,7 +30,6 @@ class CPU extends MultiIOModule {
   val IF  = Module(new InstructionFetch)
   val EX  = Module(new Execute)
   val MEM = Module(new MemoryFetch)
-  // val WB  = Module(new WriteBack)
 
 
   /**
@@ -113,7 +112,6 @@ class CPU extends MultiIOModule {
    IDBarrier.wbRdValIn := MEMBarrier.aluResultOut
    IDBarrier.freeze := EX.io.freeze
    EXBarrier.freeze := EX.io.freeze
-   //  IDBarrier.instructionIn := IFBarrier.instructionOut // strictly testing
    // mispredict
    IDBarrier.flush := EX.io.mispredict
    
@@ -152,7 +150,6 @@ class CPU extends MultiIOModule {
    MEM.io.dataAddress := EXBarrier.aluResultOut
    MEM.io.dataIn := EXBarrier.dataOut
    MEM.io.controlSignals := EXBarrier.controlSignalsOut
-  //  MEM.io.isDelayedStore := EX.io.prevInstrFreeze
 
    MEMBarrier.controlSignalsIn := EXBarrier.controlSignalsOut
    MEMBarrier.aluResultIn := EXBarrier.aluResultOut

@@ -154,11 +154,11 @@ class InstructionDecode extends MultiIOModule {
   fu.MEMBarrierWrite := io.MEMBarrierWrite
   fu.MEMBarrierRdVal := io.MEMBarrierRdVal
   fu.MEMBarrierRd:= io.MEMBarrierRd
-  fu.IDBarrierWrite := io.WBwrite
-  fu.IDBarrierRd := io.WBRd
-  fu.IDBarrierRdVal := io.WBRdVal
+  fu.WBWrite := io.WBwrite
+  fu.WBRd := io.WBRd
+  fu.WBRdVal := io.WBRdVal
   fu.isIDBarrierLoad := io.isIDBarrierLoad
-  fu.EX := io.IDBarrierRd
+  fu.IDBarrierRd := io.IDBarrierRd
 
   val op1 = Wire(UInt(32.W))
   val op2 = Wire(UInt(32.W))
@@ -186,5 +186,6 @@ class InstructionDecode extends MultiIOModule {
     io.mispredict := true.B
   }
 
-  io.freeze := fu.freeze && (isBne || isBeq) /* Only freeze if the instruction is a eq/neq branch, otherwise we won't do any calcs*/
+/* Only freeze if the instruction is a eq/neq branch, otherwise we won't do any calcs*/
+  io.freeze := fu.freeze && (isBne || isBeq) 
 }

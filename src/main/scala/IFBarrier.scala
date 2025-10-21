@@ -19,37 +19,33 @@ class IFBarrier extends MultiIOModule {
 
     val PCRegister = RegInit(0.U(32.W))
 
-    val instructionReg = RegInit(0.U.asTypeOf(new Instruction)) // TODO: rename to prevInstr and rename under to prevPrevINstr
-    val prevInstructionReg = RegNext(instructionReg)
-    val prevInstruction = RegNext(io.instructionIn)
-    val prevIssuedFreeze = RegInit(false.B)
-    val prevPrevIssuedFreeze = RegNext(prevIssuedFreeze)
-
-    PCRegister := Mux(io.freeze, PCRegister, io.PCIn)
-
-    val freezeCounter = RegInit(0.U(2.W))
     /* 
     Since instructions are not usually stored in the barrier, we save the previous instruction in a "stall" regster
     the reg value is used the cycle after the freeze
     we dont use it during the freeze, because this would basically "skip" the instruction we want to save in ID
     in other words, we would use the ex instruction, and then suddenly jump to the if instruction, hence erasing the id instr.
      */
-    instructionReg := io.instructionIn
+    val prevInstruction = RegNext(io.instructionIn)
+    val prevPrevInstruction = RegNext(prevInstruction)
 
-    prevIssuedFreeze := false.B
+    PCRegister := Mux(io.freeze, PCRegister, io.PCIn)
+
+    val freezeCounter = RegInit(0.U(2.W))
+
     freezeCounter := 0.U
     when (io.freeze) {
-        prevIssuedFreeze := true.B
         freezeCounter := freezeCounter + 1.U
     }
 
-
+    /* 
+    For the extension, since we risk stalling two cycles for load-use hazards, we need to keep track on the stall count.
+    This also means having to store the two prior instructions, as opposed to the prev for the pre-extension cpu.
+    */
     io.PCOut := PCRegister
-    // io.instructionOut := Mux(prevIssuedFreeze, instructionReg, io.instructionIn)
     when(freezeCounter === 1.U)  {
-        io.instructionOut := instructionReg
+        io.instructionOut := prevInstruction
     }.elsewhen(freezeCounter === 2.U) {
-        io.instructionOut := prevInstructionReg
+        io.instructionOut := prevPrevInstruction
     }.otherwise {
         io.instructionOut := io.instructionIn
     }

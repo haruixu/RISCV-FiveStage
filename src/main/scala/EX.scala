@@ -29,6 +29,7 @@ class Execute extends MultiIOModule {
       val MEMBarrierWrite = Input(Bool())
       val MEMBarrierRdVal = Input(UInt(32.W))
       val MEMBarrierRd = Input(UInt(5.W))
+
       //from ID(WB) that has yet to written to register file
       val WBwrite = Input(Bool())
       val WBRdVal = Input(UInt(32.W))
@@ -75,14 +76,13 @@ class Execute extends MultiIOModule {
   fu.MEMBarrierWrite := io.MEMBarrierWrite
   fu.MEMBarrierRdVal := io.MEMBarrierRdVal
   fu.MEMBarrierRd:= io.MEMBarrierRd
-  fu.IDBarrierWrite := io.WBwrite
-  fu.IDBarrierRd := io.WBRd
-  fu.IDBarrierRdVal := io.WBRdVal
+  fu.WBWrite := io.WBwrite
+  fu.WBRd := io.WBRd
+  fu.WBRdVal := io.WBRdVal
   fu.isIDBarrierLoad := false.B
-  fu.EX := 0.U
+  fu.IDBarrierRd := 0.U
 
   io.freeze := fu.freeze
-  // io.prevInstrFreeze := fu.prevInstrFreeze
 
   // --- ALU
   alu.op1 := fu.forwardValA 

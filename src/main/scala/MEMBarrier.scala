@@ -28,7 +28,7 @@ class MEMBarrier extends MultiIOModule {
     io.registerRdOut := registerRdReg
     io.controlSignalsOut := controlSignalsReg
     when (controlSignalsReg.memRead || controlSignalsReg.memWrite) {
-        io.aluResultOut := io.memValue // forward the mem address to make up for the delay?
+        io.aluResultOut := io.memValue
     } .otherwise {
         io.aluResultOut := aluResultReg
     }
