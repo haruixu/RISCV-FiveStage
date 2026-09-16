@@ -1,3 +1,6 @@
+# 5-stage CPU
+This project is a classic 5-stage pipeline in Chisel for a 32-bit RISC-V processor using the RV32I ISA. A classic pipeline features the fetch, decode, execute, memory and writeback stages. I have added support for data and control hazards as well as added additional branch support for faster branch handling.
+
 # Added faster branch handling
 
 For my extension I essentially had to do three main things: 
